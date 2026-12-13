@@ -696,3 +696,13 @@ export interface BestTimes {
   hours: number[];
   levels: number[][];
 }
+
+/** Stage 20: the wait right now at one branch, for one service. */
+export interface BranchWait {
+  branchId: string;
+  name: L;
+  city: L;
+  waiting: number;
+  estWaitMinutes: number;
+  counters: number;
+}

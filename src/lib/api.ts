@@ -128,4 +128,5 @@ export const {
   getInsights,
   getBestTimes,
   addSampleHistory,
+  getBranchWaits,
 } = impl;

@@ -44,6 +44,7 @@ import {
   type PendingFeedback,
   type BranchInsights,
   type BestTimes,
+  type BranchWait,
   type Session,
   type SlotInfo,
   type StaffAccount,
@@ -204,7 +205,9 @@ export const getBookableDates = (branchId?: string) => call<string[]>("get_booka
 export const getAvailableSlots = (serviceId: string, date: string, branchId: string) =>
   call<SlotInfo[]>("get_available_slots", { serviceId, date, branchId }, "customer");
 export const bookSlot = (input: { serviceId: string; branchId: string; date: string; time: string; priority?: PriorityKind; forPerson?: ForPerson }) => call<Token>("book_slot", input, "customer");
-export const rescheduleBooking = (input: { date: string; time: string }) => call<Token>("reschedule_booking", input, "customer");
+export const rescheduleBooking = (input: { date: string; time: string; branchId?: string }) => call<Token>("reschedule_booking", input, "customer");
+// Stage 20
+export const getBranchWaits = (serviceId: string) => call<BranchWait[]>("get_branch_waits", { serviceId });
 export const cancelBooking = async () => {
   await call("cancel_booking", {}, "customer");
 };

@@ -126,6 +126,7 @@ import {
   type PendingFeedback,
   type BranchInsights,
   type BestTimes,
+  type BranchWait,
   RELATIONS,
 } from "./types";
 
@@ -766,7 +767,7 @@ export async function bookSlot(input: { serviceId: string; branchId: string; dat
 }
 
 /** Move the active token to another date/time at the same branch. */
-export async function rescheduleBooking(input: { date: string; time: string }): Promise<Token> {
+export async function rescheduleBooking(input: { date: string; time: string; branchId?: string }): Promise<Token> {
   await delay();
   await ensureSeed();
   const me = requireUser(["customer"]);
@@ -776,12 +777,15 @@ export async function rescheduleBooking(input: { date: string; time: string }): 
   if (b.called) throw new ApiError(409, "err.already_called");
   const svc = findService(b.serviceId);
   needFeature(svc.bankId, "booking");
-  checkSlotInput(input.date, input.time, branchFor(svc, b.branchId));
-  const st = slotState(svc.id, b.branchId, input.date, input.time, all, me.id);
+  // Stage 20: may also move to another branch of the same bank (the service is offered at all of them).
+  const toBranch = input.branchId || b.branchId;
+  checkSlotInput(input.date, input.time, branchFor(svc, toBranch));
+  const st = slotState(svc.id, toBranch, input.date, input.time, all, me.id);
   if (st === "past") throw new ApiError(409, "err.slot_past");
   if (st === "taken") throw new ApiError(409, "err.slot_taken");
   if (st !== "mine") {
-    if (input.date !== b.date) b.number = nextNumber(svc, b.branchId, input.date, all);
+    if (input.date !== b.date || toBranch !== b.branchId) b.number = nextNumber(svc, toBranch, input.date, all);
+    b.branchId = toBranch;
     b.date = input.date;
     b.time = input.time;
     // A new time: check in again on the day, and the "your turn is close" alert can come again.
@@ -3353,4 +3357,25 @@ export async function addSampleHistory(): Promise<number> {
   write(K.bookings, all);
   write(FEEDBACK_KEY, fb);
   return made;
+}
+
+// =====================================================================
+// Stage 20: waits at every branch (for "shorter wait nearby")
+// =====================================================================
+
+/** Right now, for one service: how many are waiting and the learned wait at each branch of the bank. Today only. */
+export async function getBranchWaits(serviceId: string): Promise<BranchWait[]> {
+  await delay();
+  await ensureSeed();
+  const svc = activeService(serviceId);
+  const today = localDate(new Date());
+  const all = loadBookings();
+  return loadBranches()
+    .filter((br) => br.bankId === svc.bankId && br.active)
+    .map((br) => {
+      const waiting = all.filter((b) => b.branchId === br.id && b.serviceId === svc.id && b.date === today && b.status === "booked" && !b.called).length;
+      const probe = { serviceId: svc.id, branchId: br.id } as Booking;
+      const w = waitOf(probe, all, waiting, svc.avgMinutes);
+      return { branchId: br.id, name: br.name, city: br.city, waiting, estWaitMinutes: w.estWaitMinutes, counters: w.waitModel.counters };
+    });
 }

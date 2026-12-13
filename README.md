@@ -350,3 +350,10 @@ They expect Postgres on the socket `/tmp/pgsock`, port 54329, user `postgres` (c
 - SBI personal gold loans: https://sbi.bank.in/web/personal-banking/loans/gold-loan/personal-gold-loans
 - RBI gold and silver collateral directions, 2025 (summary by KSK): https://ksandk.com/newsletter/rbi-guidelines-gold-and-silver-collateral/
 - 22K gold rate in Bengaluru, 7 Nov 2026 (The Hans India): https://www.thehansindia.com/business/market-compass/gold-and-silver-rates-today-7-nov-stable-in-bengaluru-and-chennai-check-gold-prices-of-18k-22k-24k-1140084
+
+## Stage 20: Ask Q-Tech, what to bring, shorter wait nearby
+
+- **Ask Q-Tech** (round button, bottom right, on every customer page and on the sign-in page). A small help chat in English, Hindi and Kannada. It answers by the script you type in. It knows the documents and fee for each service (it finds the service in the bank's own list, your bank first), your token and your applications (after sign-in), and booking, moving, priority, Aadhaar safety, branch hours, complaints, check-in and booking for family. It runs in the browser (`src/lib/assistant.ts`): a keyword intent model with a service matcher. Nothing typed is sent to any outside AI service.
+- **What to bring** on the token card. The service's document list, with "any one of" groups and optional items marked. Tick items as you pack; ticks are kept on the phone for that booking. Documents already uploaded in an application are marked "bring the original".
+- **Shorter wait nearby** on the token card. For today's token, Q-Tech compares the learned wait at every branch of the same bank (`get_branch_waits`). If another branch is at least 15 minutes shorter, it offers a one-tap move to a free time there today. `reschedule_booking` now takes an optional `branchId` (same bank only).
+- SQL: `supabase/013_stage20.sql`. Tests: `tests/assistant.test.ts`, `tests/stage20.test.ts` (both backends), `tests/e2e12.mjs`.

@@ -19,6 +19,7 @@ import { MyApplicationsPage, TrackPage } from "./pages/Applications";
 import { BoardPage } from "./pages/Board";
 import { LEGAL, LegalLinks, Portal } from "./components/Portal";
 import { LegalPage } from "./pages/Legal";
+import { HelpChat } from "./components/HelpChat";
 import { CheckinPage } from "./pages/Checkin";
 
 /** The only customer pages anyone can open without signing in. Everything else needs an account. */
@@ -114,9 +115,12 @@ function Shell() {
   if ((LEGAL as readonly string[]).includes(path)) return <LegalPage />; // open to everyone, signed in or not
   if (PUBLIC.includes(path) && !session)
     return (
-      <Portal>
-        <Router />
-      </Portal>
+      <>
+        <Portal>
+          <Router />
+        </Portal>
+        <HelpChat />
+      </>
     );
   return (
     <div className="flex min-h-screen flex-col">
@@ -127,6 +131,7 @@ function Shell() {
       </main>
       <Footer />
       <BottomTabs />
+      <HelpChat />
     </div>
   );
 }

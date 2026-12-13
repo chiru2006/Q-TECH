@@ -9,6 +9,7 @@ import type { Token } from "../lib/types";
 import { Button, Card } from "./ui";
 import { Qr } from "./Qr";
 import { MetroLine, type MetroStop } from "./MetroLine";
+import { BranchSuggest, DocChecklist } from "./TokenExtras";
 
 /** Shown only when the customer really has a booking. */
 export function TokenCard({ token, onChanged }: { token: Token; onChanged: () => void }) {
@@ -179,6 +180,8 @@ export function TokenCard({ token, onChanged }: { token: Token; onChanged: () =>
             </p>
           )}
 
+          <BranchSuggest token={token} onDone={onChanged} />
+          {!token.called && <DocChecklist token={token} />}
           {moving && !token.called && <QuickMove token={token} onDone={() => { setMoving(false); onChanged(); }} onClose={() => setMoving(false)} />}
           {asking ? (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950">

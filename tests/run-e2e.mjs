@@ -18,7 +18,7 @@ for (let i = 0; i < 40 && !up; i++) {
 if (!up) { console.error("Preview server did not start on port 4173 (is it already in use?)"); stop(); process.exit(1); }
 
 let code = 0;
-const all = ["tests/e2e.mjs", "tests/e2e2.mjs", "tests/e2e3.mjs", "tests/e2e4.mjs", "tests/e2e5.mjs", "tests/e2e6.mjs", "tests/e2e7.mjs", "tests/e2e8.mjs", "tests/e2e9.mjs", "tests/e2e10.mjs", "tests/e2e11.mjs"];
+const all = ["tests/e2e.mjs", "tests/e2e2.mjs", "tests/e2e3.mjs", "tests/e2e4.mjs", "tests/e2e5.mjs", "tests/e2e6.mjs", "tests/e2e7.mjs", "tests/e2e8.mjs", "tests/e2e9.mjs", "tests/e2e10.mjs", "tests/e2e11.mjs", "tests/e2e12.mjs"];
 // node tests/run-e2e.mjs 2 4   runs only e2e2 and e2e4
 const pickArg = process.argv.slice(2);
 for (const file of pickArg.length ? all.filter((f) => pickArg.some((n) => f === `tests/e2e${n === "1" ? "" : n}.mjs`)) : all) {

@@ -17,6 +17,7 @@ import { en16, hi16, kn16 } from "./i18n16";
 import { en17, hi17, kn17 } from "./i18n17";
 import { en18, hi18, kn18 } from "./i18n18";
 import { en19, hi19, kn19 } from "./i18n19";
+import { en20, hi20, kn20 } from "./i18n20";
 import type { L } from "./types";
 
 export type Lang = "en" | "hi" | "kn";
@@ -365,9 +366,9 @@ const kn: Dict = {
 };
 
 export const DICTS: Record<Lang, Dict> = {
-  en: { ...en, ...en2, ...en3, ...en4, ...en5, ...en6, ...en7, ...en8, ...en9, ...en10, ...en11, ...en12, ...en13, ...en14, ...en15, ...en16, ...en17, ...en18, ...en19 },
-  hi: { ...hi, ...hi2, ...hi3, ...hi4, ...hi5, ...hi6, ...hi7, ...hi8, ...hi9, ...hi10, ...hi11, ...hi12, ...hi13, ...hi14, ...hi15, ...hi16, ...hi17, ...hi18, ...hi19 },
-  kn: { ...kn, ...kn2, ...kn3, ...kn4, ...kn5, ...kn6, ...kn7, ...kn8, ...kn9, ...kn10, ...kn11, ...kn12, ...kn13, ...kn14, ...kn15, ...kn16, ...kn17, ...kn18, ...kn19 },
+  en: { ...en, ...en2, ...en3, ...en4, ...en5, ...en6, ...en7, ...en8, ...en9, ...en10, ...en11, ...en12, ...en13, ...en14, ...en15, ...en16, ...en17, ...en18, ...en19, ...en20 },
+  hi: { ...hi, ...hi2, ...hi3, ...hi4, ...hi5, ...hi6, ...hi7, ...hi8, ...hi9, ...hi10, ...hi11, ...hi12, ...hi13, ...hi14, ...hi15, ...hi16, ...hi17, ...hi18, ...hi19, ...hi20 },
+  kn: { ...kn, ...kn2, ...kn3, ...kn4, ...kn5, ...kn6, ...kn7, ...kn8, ...kn9, ...kn10, ...kn11, ...kn12, ...kn13, ...kn14, ...kn15, ...kn16, ...kn17, ...kn18, ...kn19, ...kn20 },
 };
 
 /** Pick the text for the current language, falling back to English. */
