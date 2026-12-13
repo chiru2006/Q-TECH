@@ -1,0 +1,85 @@
+@import "@fontsource-variable/noto-sans/index.css";
+@import "@fontsource-variable/noto-sans-devanagari/index.css";
+@import "@fontsource-variable/noto-sans-kannada/index.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  font-family: "Noto Sans Variable", "Noto Sans Devanagari Variable", "Noto Sans Kannada Variable", system-ui, sans-serif;
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+/* Text size chosen in the top bar (A- A A+). */
+html[data-size="s"] { font-size: 90%; }
+html[data-size="l"] { font-size: 115%; }
+
+body {
+  background: #f5f6f8;
+  color: #2b3442;
+  line-height: 1.5;
+}
+.dark body {
+  background: #0c1424;
+  color: #e7eaf0;
+}
+h1, h2, h3, .serif {
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h1 { color: #13294b; }
+.dark h1 { color: #fff; }
+html[lang="hi"] h1, html[lang="kn"] h1 { line-height: 1.3; letter-spacing: 0; }
+
+/* Section heading with a short metro line under it. */
+.rule-head {
+  display: inline-block;
+  position: relative;
+  padding-bottom: 0.55rem;
+}
+.rule-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 5px;
+  width: 3.25rem;
+  border-radius: 9999px;
+  background: #f08a24;
+}
+.nums, table, input[type="number"] { font-variant-numeric: tabular-nums; }
+
+:focus-visible {
+  outline: 3px solid #f08a24;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Form controls share one border weight wherever they appear. */
+main select[class]:not([aria-invalid="true"]),
+main textarea[class]:not([aria-invalid="true"]) {
+  border-color: #94a3b8;
+  border-radius: 12px;
+}
+.dark main select[class], .dark main textarea[class] {
+  border-color: #475569;
+}
+
+/* Seva look: a faint dotted lattice on navy panels, and the thin tricolour strip at the very top. */
+.jaali {
+  background-color: #13294b;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1.2px, transparent 1.4px);
+  background-size: 18px 18px;
+}
+.tricolour { height: 5px; background: linear-gradient(90deg, #f08a24 0 33.33%, #ffffff 33.33% 66.66%, #0f7a3d 66.66% 100%); }
+
+/* Stage 16: printing a walk-in slip prints only the slip. */
+@media print {
+  body.print-slip * { visibility: hidden; }
+  body.print-slip .walkin-slip, body.print-slip .walkin-slip * { visibility: visible; }
+  body.print-slip .walkin-slip { position: absolute; left: 0; top: 0; }
+}
