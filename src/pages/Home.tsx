@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight, CalendarPlus, FileText, FolderOpen, Search, Ticket, Zap } from "lucide-react";
+import { ArrowRight, CalendarPlus, FileText, FolderOpen, Search, Ticket, Zap, Calculator } from "lucide-react";
 import { useT } from "../lib/i18n";
 import { navigate } from "../lib/router";
 import { BankChips, useBanks } from "../components/BankPicker";
@@ -18,10 +18,11 @@ export function Home() {
   // only builds classes it can see written out).
   const dark = "jaali text-white";
   const wants = [
-    { to: "/book", k: "book", icon: CalendarPlus, box: dark, ink: "text-white", sub: "text-slate-200", dot: "bg-mari-400 text-brand-500", arrow: "bg-mari-400 text-brand-500", wide: true },
+    { to: "/book", k: "book", icon: CalendarPlus, box: dark, ink: "text-white", sub: "text-slate-200", dot: "bg-mari-400 text-brand-500", arrow: "bg-mari-400 text-brand-500", wide: false },
     { to: "/track", k: "track", icon: Ticket, box: "bg-line-orange-soft dark:bg-slate-800", ink: "text-brand-500 dark:text-white", sub: "text-slate-700 dark:text-slate-300", dot: "bg-mari-500 text-white", arrow: "bg-brand-500 text-white" },
     { to: "/priority", k: "prio", icon: Zap, box: "bg-line-pink-soft dark:bg-slate-800", ink: "text-brand-500 dark:text-white", sub: "text-slate-700 dark:text-slate-300", dot: "bg-line-pink text-white", arrow: "bg-brand-500 text-white" },
     { to: "/documents", k: "docs", icon: FolderOpen, box: "bg-line-green-soft dark:bg-slate-800", ink: "text-brand-500 dark:text-white", sub: "text-slate-700 dark:text-slate-300", dot: "bg-line-green text-white", arrow: "bg-brand-500 text-white" },
+    { to: "/loan-check", k: "loan", icon: Calculator, box: "bg-line-orange-soft dark:bg-slate-800", ink: "text-brand-500 dark:text-white", sub: "text-slate-700 dark:text-slate-300", dot: "bg-mari-500 text-white", arrow: "bg-brand-500 text-white" },
     { to: "/services", k: "apply", icon: FileText, box: "bg-line-purple-soft dark:bg-slate-800", ink: "text-brand-500 dark:text-white", sub: "text-slate-700 dark:text-slate-300", dot: "bg-line-purple text-white", arrow: "bg-brand-500 text-white" },
   ];
   const banks = useBanks();

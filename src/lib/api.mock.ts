@@ -127,6 +127,7 @@ import {
   type BranchInsights,
   type BestTimes,
   type BranchWait,
+  type NoShowData,
   RELATIONS,
 } from "./types";
 
@@ -3335,12 +3336,14 @@ export async function addSampleHistory(): Promise<number> {
         const svc = svcs[Math.floor(rnd() * svcs.length)];
         const time = `${pad(h)}:${pad(Math.floor(rnd() * 4) * 15)}`;
         const start = slotMs(d, time);
-        const noShow = rnd() < 0.08;
+        // Stage 21: misses follow a pattern the no-show model can learn: late hours and bookings made long ahead.
+        const lead = Math.floor(rnd() * 6);
+        const noShow = rnd() < 0.04 + (h >= 15 ? 0.12 : 0) + (lead >= 3 ? 0.1 : 0);
         const called = start + Math.round((base * 2 + rnd() * 8) * 60000);
         const mins = Math.max(2, Math.round(svc.avgMinutes * (0.6 + rnd() * 0.8)));
         const b: Booking = {
           id: uid(), userId: "", serviceId: svc.id, branchId: me.branchId!, date: d, time,
-          number: `${svc.prefix}-S${pad(made % 100)}`, status: noShow ? "no_show" : "served", createdAt: start - 86400000,
+          number: `${svc.prefix}-S${pad(made % 100)}`, status: noShow ? "no_show" : "served", createdAt: start - lead * 86400000 - 3600000,
           walkin: { name: "Sample visitor" },
           ...(noShow ? {} : { called: { counter: 1 + Math.floor(rnd() * 3), at: called, by: "" }, finishedAt: called + mins * 60000 }),
         };
@@ -3378,4 +3381,76 @@ export async function getBranchWaits(serviceId: string): Promise<BranchWait[]> {
       const w = waitOf(probe, all, waiting, svc.avgMinutes);
       return { branchId: br.id, name: br.name, city: br.city, waiting, estWaitMinutes: w.estWaitMinutes, counters: w.waitModel.counters };
     });
+}
+
+// =====================================================================
+// Stage 21: no-show prediction data and reminders
+// =====================================================================
+
+const FINISHED = new Set(["served", "no_show", "expired"]);
+function factsOf(b: Booking, all: Booking[]) {
+  const past = b.userId ? all.filter((x) => x.userId === b.userId && x.id !== b.id && FINISHED.has(x.status) && x.date < b.date) : [];
+  return {
+    hour: Number(b.time.slice(0, 2)),
+    weekday: weekdayOf(b.date),
+    leadDays: Math.max(0, Math.floor((slotMs(b.date, b.time) - b.createdAt) / 86400000)),
+    priority: !!b.priority,
+    family: !!b.forPerson,
+    pastVisits: past.length,
+    pastMissed: past.filter((x) => x.status !== "served").length,
+  };
+}
+
+/** Manager: the branch's finished visits of the last 8 weeks and today's waiting bookings, as model facts. */
+export async function getNoShowData(): Promise<NoShowData> {
+  await delay();
+  await ensureSeed();
+  const me = requireStaff(["manager"]);
+  const all = loadBookings();
+  const today = localDate(new Date());
+  const from = pastDays(56)[0];
+  const mine = all.filter((b) => b.branchId === me.branchId);
+  const users = read<StoredUser[]>(K.users, []);
+  const services = loadServices();
+  const history = mine
+    .filter((b) => FINISHED.has(b.status) && b.date >= from && b.date < today && !(b.walkin && b.walkin.name !== "Sample visitor"))
+    .map((b) => ({ ...factsOf(b, all), noShow: b.status !== "served", at: slotMs(b.date, b.time) }));
+  const live = mine
+    .filter((b) => b.status === "booked" && b.date === today && !b.called && !b.walkin)
+    .sort((a, b) => a.time.localeCompare(b.time))
+    .map((b) => ({
+      ...factsOf(b, all),
+      bookingId: b.id,
+      number: b.number,
+      time: b.time,
+      name: b.forPerson ? b.forPerson.name : users.find((u) => u.id === b.userId)?.name ?? "—",
+      service: services.find((s) => s.id === b.serviceId)?.name ?? { en: "", hi: "", kn: "" },
+      reminded: !!b.remindedAt,
+    }));
+  return { history, today: live };
+}
+
+/** Manager or clerk: send a "please come, or cancel so someone else can use the slot" reminder. */
+export async function remindBookings(ids: string[]): Promise<number> {
+  await delay();
+  await ensureSeed();
+  const me = requireStaff(["manager", "clerk"]);
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > 50) throw new ApiError(422, "err.remind_none");
+  const all = loadBookings();
+  const today = localDate(new Date());
+  let sent = 0;
+  for (const id of ids) {
+    const b = all.find((x) => x.id === id && x.branchId === me.branchId);
+    if (!b || b.status !== "booked" || b.date !== today || b.called || b.walkin || b.remindedAt) continue;
+    b.remindedAt = Date.now();
+    tell(b, {
+      en: `Reminder: your token ${b.number} is today at ${b.time}. If you cannot come, please cancel or move it in Q-Tech so someone else can use the slot.`,
+      hi: `याद दिलाना: आपका टोकन ${b.number} आज ${b.time} बजे है। न आ सकें तो कृपया Q-Tech में रद्द करें या बदलें, ताकि कोई और यह समय ले सके।`,
+      kn: `ನೆನಪು: ನಿಮ್ಮ ಟೋಕನ್ ${b.number} ಇಂದು ${b.time} ಕ್ಕೆ. ಬರಲು ಆಗದಿದ್ದರೆ ದಯವಿಟ್ಟು Q-Tech ನಲ್ಲಿ ರದ್ದು ಮಾಡಿ ಅಥವಾ ಬದಲಿಸಿ, ಬೇರೆಯವರು ಆ ಸಮಯ ಬಳಸಲಿ.`,
+    }, true);
+    audit(actorOf(me), "queue.remind", { targetId: b.id, detail: { number: b.number }, bankId: me.bankId!, branchId: me.branchId! });
+    sent++;
+  }
+  write(K.bookings, all);
+  return sent;
 }

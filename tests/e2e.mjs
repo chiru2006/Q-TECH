@@ -45,7 +45,7 @@ ok("no admin/staff words on home", !/admin|staff|clerk|manager/i.test(txt));
 await page.getByTestId("size-l").click();
 ok("A+ in the top bar makes the text larger, and it is remembered", (await page.evaluate(() => document.documentElement.dataset.size + "|" + localStorage.getItem("qtech.textSize"))) === "l|l");
 await page.getByTestId("size-m").click();
-ok("the five 'I want to' links are there (with emergency / priority)", (await page.locator('[data-testid^="want-"]').count()) === 5);
+ok("the six 'I want to' links are there (with emergency / priority and loan check)", (await page.locator('[data-testid^="want-"]').count()) === 6);
 ok("six banks to choose from on home", (await page.getByTestId("bank-chip").count()) === 6);
 ok("bank names shown (SBI ... Axis)", ["SBI", "PNB", "Canara", "HDFC", "ICICI", "Axis"].every((b) => txt.includes(b)));
 ok("says Q-Tech is not run by any bank", txt.includes("not run by any bank"));

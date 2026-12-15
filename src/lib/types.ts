@@ -217,6 +217,7 @@ export type AuditAction =
   | "app.aadhaar_blocked"
   | "feedback.complaint"
   | "feedback.reply"
+  | "queue.remind"
   | "queue.checkin"
   | "app.reassign"
   | "staff.create"
@@ -288,6 +289,8 @@ export interface Booking {
   nearAlertedAt?: number;
   /** Stage 18: booked for a family member. */
   forPerson?: ForPerson;
+  /** Stage 21: the branch sent a "please come or cancel" reminder. */
+  remindedAt?: number;
 }
 
 export type SlotState = "free" | "taken" | "past" | "mine";
@@ -705,4 +708,10 @@ export interface BranchWait {
   waiting: number;
   estWaitMinutes: number;
   counters: number;
+}
+
+/** Stage 21: the facts the no-show model uses, for past visits (with the outcome) and today's bookings. */
+export interface NoShowData {
+  history: import("./noshow").NoShowRow[];
+  today: (import("./noshow").NoShowFacts & { bookingId: string; number: string; time: string; name: string; service: L; reminded: boolean })[];
 }

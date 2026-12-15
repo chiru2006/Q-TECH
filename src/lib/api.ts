@@ -129,4 +129,6 @@ export const {
   getBestTimes,
   addSampleHistory,
   getBranchWaits,
+  getNoShowData,
+  remindBookings,
 } = impl;

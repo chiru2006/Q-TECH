@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "app": "node scripts/copy-ocr.mjs && vite build && vite preview --port 5173 --strictPort",
-    "test": "tsx tests/api.test.ts && tsx tests/admin.test.ts && tsx tests/apps.test.ts && tsx tests/staff.test.ts && tsx tests/ai.test.ts && tsx tests/gold.test.ts && tsx tests/control.test.ts && tsx tests/queue.test.ts && tsx tests/secure.test.ts && tsx tests/stage16.test.ts && tsx tests/stage18.test.ts && tsx tests/stage19.test.ts && tsx tests/stage20.test.ts && tsx tests/assistant.test.ts && tsx tests/i18n.test.ts",
+    "test": "tsx tests/api.test.ts && tsx tests/admin.test.ts && tsx tests/apps.test.ts && tsx tests/staff.test.ts && tsx tests/ai.test.ts && tsx tests/gold.test.ts && tsx tests/control.test.ts && tsx tests/queue.test.ts && tsx tests/secure.test.ts && tsx tests/stage16.test.ts && tsx tests/stage18.test.ts && tsx tests/stage19.test.ts && tsx tests/stage20.test.ts && tsx tests/stage21.test.ts && tsx tests/assistant.test.ts && tsx tests/i18n.test.ts",
     "test:e2e": "node tests/run-e2e.mjs",
     "demo-docs": "node scripts/make-demo-docs.mjs",
     "test:docs": "node tests/demo-docs.mjs",

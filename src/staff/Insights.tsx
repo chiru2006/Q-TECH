@@ -9,6 +9,7 @@ import type { BranchInsights } from "../lib/types";
 import { Button, ErrorBanner, Spinner } from "../components/ui";
 import { useConsole } from "../admin/AdminApp";
 import { Bars } from "./Reports";
+import { NoShowPanel, WhatIf } from "./Forecast";
 
 // One hue, light to dark: how busy an hour usually is. The darkest two steps carry white text.
 const RAMP = ["#eef2f8", "#c9d6ea", "#8fa6cc", "#4f6fa5", "#13294b"];
@@ -147,6 +148,8 @@ export function Insights() {
             <Bars title={t("ins.waitTitle")} labels={r.waitByHour.map((w) => hh(w.hour))} series={[{ name: t("ins.minutes"), color: "#13294b", values: r.waitByHour.map((w) => w.minutes) }]} />
           </div>
 
+          <WhatIf r={r} />
+          <NoShowPanel />
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
             <section className="rounded-2xl border border-rule bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
               <h2 className="text-base font-bold">{t("ins.countersTitle")}</h2>

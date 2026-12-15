@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FilePen, Printer } from "lucide-react";
+import { Calculator, FilePen, Printer } from "lucide-react";
 import { useT, pick } from "../lib/i18n";
 import { errText } from "../lib/context";
 import { fmtMoney, fmtNum, fmtStamp } from "../lib/format";
@@ -88,6 +88,12 @@ export function DocumentsPage() {
                   <FilePen className="h-4 w-4" />
                   {t("svc.apply")}
                 </Button>
+                {["personal", "home", "education"].some((k) => svc.id.endsWith("-" + k)) && (
+                  <Button variant="secondary" data-testid="doc-loan-check" onClick={() => navigate("/loan-check?kind=" + svc.id.split("-").pop())}>
+                    <Calculator className="h-4 w-4" />
+                    {t("loan.check")}
+                  </Button>
+                )}
                 <Button variant="secondary" onClick={() => window.print()}>
                   <Printer className="h-4 w-4" />
                   {t("doc.print")}

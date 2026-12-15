@@ -357,3 +357,24 @@ They expect Postgres on the socket `/tmp/pgsock`, port 54329, user `postgres` (c
 - **What to bring** on the token card. The service's document list, with "any one of" groups and optional items marked. Tick items as you pack; ticks are kept on the phone for that booking. Documents already uploaded in an application are marked "bring the original".
 - **Shorter wait nearby** on the token card. For today's token, Q-Tech compares the learned wait at every branch of the same bank (`get_branch_waits`). If another branch is at least 15 minutes shorter, it offers a one-tap move to a free time there today. `reschedule_booking` now takes an optional `branchId` (same bank only).
 - SQL: `supabase/013_stage20.sql`. Tests: `tests/assistant.test.ts`, `tests/stage20.test.ts` (both backends), `tests/e2e12.mjs`.
+
+## Stage 21: what-if counters, no-show prediction, loan eligibility check
+
+- **What if… (manager, Insights).** Pick a weekday and hour: the branch's usual visitors per hour and minutes per visit are
+  filled in (both can be changed). An M/M/c queueing model (Erlang C) shows, for 1 to 5 counters, how busy the counters
+  are, the average wait and the chance of waiting over 10 minutes, marks the fewest counters for a 10-minute wait, and
+  lists the counters needed for every hour of that day. `src/lib/queueing.ts`.
+- **Who may not come today (manager, Insights).** A small, explainable model learned from the branch's last 8 weeks
+  (`src/lib/noshow.ts`): for each fact (hour, weekday, days booked ahead, priority, booked for family, the person's own
+  past visits) it measures the no-show rate, smoothed toward the branch's overall rate, and adds the effects on the
+  log-odds scale (like naive Bayes). It is checked on the newest 25% of visits (AUC: how often a real no-show is ranked
+  above a real visit; 50% = guessing). Today's bookings get Low / Medium / High with the main reasons, and
+  **Remind high-risk** sends a "please come, or cancel so someone else can use the slot" message (email + SMS, once per
+  booking, audit-logged). API: `get_noshow_data`, `remind_bookings`. The sample history now has a realistic pattern
+  (more misses late in the day and for bookings made days ahead).
+- **Loan check (customers).** Home page tile "Check a loan", and a button on the documents page of loan services.
+  Personal, home and education loans: income, current EMIs, years and rate give the largest loan whose EMI keeps all
+  EMIs under the usual share of take-home pay (FOIR), capped by RBI's loan-to-value limits for homes (90% up to ₹30 lakh,
+  80% up to ₹75 lakh, 75% above) and by the course cost for education. It is an estimate, not an offer; nothing is saved
+  or sent. `src/lib/loan.ts`, `src/pages/LoanCheck.tsx`.
+- SQL: `supabase/014_stage21.sql`. Tests: `tests/stage21.test.ts` (both backends), `tests/e2e13.mjs`.

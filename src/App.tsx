@@ -20,6 +20,7 @@ import { BoardPage } from "./pages/Board";
 import { LEGAL, LegalLinks, Portal } from "./components/Portal";
 import { LegalPage } from "./pages/Legal";
 import { HelpChat } from "./components/HelpChat";
+import { LoanCheckPage } from "./pages/LoanCheck";
 import { CheckinPage } from "./pages/Checkin";
 
 /** The only customer pages anyone can open without signing in. Everything else needs an account. */
@@ -72,6 +73,8 @@ function Router() {
       return <TrackPage />;
     case "/checkin":
       return <CheckinPage />;
+    case "/loan-check":
+      return <LoanCheckPage />;
     default:
       return <NotFoundPage />;
   }
