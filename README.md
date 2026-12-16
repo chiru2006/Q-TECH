@@ -378,3 +378,16 @@ They expect Postgres on the socket `/tmp/pgsock`, port 54329, user `postgres` (c
   80% up to ₹75 lakh, 75% above) and by the course cost for education. It is an estimate, not an offer; nothing is saved
   or sent. `src/lib/loan.ts`, `src/pages/LoanCheck.tsx`.
 - SQL: `supabase/014_stage21.sql`. Tests: `tests/stage21.test.ts` (both backends), `tests/e2e13.mjs`.
+
+## Stage 22: email through n8n (instead of Brevo)
+
+Codes and notices can now be sent by an **n8n** workflow from your own Gmail, with no Brevo account.
+
+- The database posts each email (`to`, `subject`, `html`, `text`) to an n8n webhook with the header `X-QTech-Secret`.
+- The workflow **"Q-Tech - Send Email"** (`n8n/qtech-send-email.workflow.js`, n8n Workflow SDK code) runs only when the
+  secret matches, then sends the email with the **Gmail** node (sender name "Q-Tech", no n8n footer).
+- Set up once in the Supabase SQL Editor (the secret must match the one in the workflow):
+  `select qt.setup_mail_n8n('https://<you>.app.n8n.cloud/webhook/qtech-send-email', '<secret>', 'you@gmail.com');`
+  then `select qt.mail_test('you@gmail.com');`. The third value receives the codes for the made-up demo accounts.
+- Running `qt.setup_mail(...)` again switches back to Brevo. SMS still uses Brevo.
+- SQL: `supabase/015_n8n_mail.sql`.
